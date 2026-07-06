@@ -1,0 +1,9 @@
+MODEL_NAME = "gemini-2.5-flash"
+TEMPERATURE = 0.2
+MAX_OUTPUT_TOKENS = 100
+SCENE_DIFFERENCE_THRESHOLD = 0.30
+DEFAULT_SCHEDULE = {
+    "yolo": "REFRESH",
+    "easyocr": "SKIP",
+    "smolvlm": "REFRESH"
+}
