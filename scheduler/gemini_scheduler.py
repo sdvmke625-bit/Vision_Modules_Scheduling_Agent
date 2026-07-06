@@ -1,9 +1,10 @@
-from google import types,genai
-from scheduler.prompts import SYSTEM_PROMPT
-from scheduler.constants import (MODEL_NAME,TEMPERATURE,MAX_OUTPUT_TOKENS,DEFAULT_SCHEDULE,SCENE_DIFFERENCE_THRESHOLD)
+import json
 import os
 from dotenv import load_dotenv
-import json
+from google import genai
+from google.genai.types import GenerateContentConfig, ThinkingConfig
+from scheduler.prompts import SYSTEM_PROMPT
+from scheduler.constants import MODEL_NAME,DEFAULT_SCHEDULE,SCENE_DIFFERENCE_THRESHOLD,TEMPERATURE,MAX_OUTPUT_TOKENS
 class GeminiScheduler:
     def __init__(self):
         self.model_name = MODEL_NAME
@@ -15,12 +16,20 @@ class GeminiScheduler:
             raise ValueError("GEMINI_API_KEY not found in .env file.")
         self.client = genai.Client(api_key=api_key)
 
+
     # This module takes the runtime context of current frame and return the schedule
-    def schedule(self,runtime_context):
-        if not self._should_replan(runtime_context):
+    def schedule(self, runtime_context):
+        should_replan = self._should_replan(runtime_context)
+        print("\n========== REPLAN DEBUG ==========")
+        print("Should Replan :", should_replan)
+        print("Current Schedule :", self.current_schedule)
+        print("==================================")
+        if not should_replan:
+            print("[GeminiScheduler] Reusing previous schedule.")
             return self.current_schedule
-        new_schedule = self._generate_schedule(runtime_context)
-        self.current_schedule = new_schedule
+        print("[GeminiScheduler] Generating new schedule.")
+        schedule = self._generate_schedule(runtime_context)
+        self.current_schedule = schedule
         return self.current_schedule
     
     # This module is a helper method used by schedule method when runtime context need to be sent to Gemini.
@@ -39,11 +48,21 @@ class GeminiScheduler:
             response = self.client.models.generate_content(
                 model=self.model_name,
                 contents=prompt,
-                config=types.GenerateContentConfig(
+                config=GenerateContentConfig(
                     temperature=TEMPERATURE,
-                    max_output_tokens=MAX_OUTPUT_TOKENS
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
+                    response_mime_type="application/json",
+                    thinking_config=ThinkingConfig(
+                        thinking_budget=0,
+                    ),
                 )
             )
+            print("========== GEMINI DEBUG ==========")
+            print("Finish Reason:", response.candidates[0].finish_reason)
+            print("Response Text (repr):", repr(response.text))
+            print("Full Response:")
+            print(response)
+            print("==================================")
         except Exception as e:
             print(f"[GeminiScheduler] Gemini API Error: {e}")
             return self._fallback_schedule()
@@ -56,6 +75,9 @@ class GeminiScheduler:
             if response_text.startswith("```"):
                 lines = response_text.splitlines()
                 response_text = "\n".join(lines[1:-1]).strip()
+            print("========== RAW GEMINI RESPONSE ==========")
+            print(repr(response_text))
+            print("=========================================")
             schedule = json.loads(response_text)
             if not self._validate_gen_schedule(schedule):
                 raise ValueError("Invalid schedule format.")
@@ -96,8 +118,8 @@ class GeminiScheduler:
         environment = runtime_context["environment_state"]
         if self.current_schedule is None:
             return True
-        if environment["motion_detected"]:
-            return True
+        # if environment["motion_detected"]:
+        #     return True
         if environment["scene_difference"] > SCENE_DIFFERENCE_THRESHOLD:
             return True
         return False

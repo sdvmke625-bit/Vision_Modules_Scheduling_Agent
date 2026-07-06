@@ -1,37 +1,28 @@
 import cv2 as cv
 import numpy as np
 class SceneAnalyzer:
-    def __init__(self,video_path : str):
-        self.video_path = video_path
+    def __init__(self):
         self.previous_frame = None
 
-    def analyze(self):
-        livestream = cv.VideoCapture(self.video_path)
-        frame_id = 0
-        if not livestream.isOpened():
-            raise ValueError(f"Unable to open video: {self.video_path}")    
-        while True:
-            success,frame = livestream.read() #Read frame by frame
-            if not success: #Stop if no more frames exist
-                break
-            timestamp = livestream.get(cv.CAP_PROP_POS_MSEC)/1000
-            brightness = self._compute_brightness(frame)
-            difference = self._compute_frame_difference(frame)
-            scene_difference = self._compute_scene_difference(difference)
-            possible_text_region = self._detect_possible_text_region(frame)
-            motion = self._compute_motion(difference)
-            environment_state = {
-                "frame_id": frame_id,
-                "timestamp": timestamp,
-                "scene_difference": scene_difference,
-                "motion_detected": motion,
-                "brightness": brightness,
-                "possible_text_region": possible_text_region
-            }
-            self.previous_frame = frame.copy()
-            yield environment_state
-            frame_id+=1
-        livestream.release()
+    def analyze(self, frame, frame_id, timestamp):
+        brightness = self._compute_brightness(frame)
+        difference = self._compute_frame_difference(frame)
+        scene_difference = self._compute_scene_difference(difference)
+        possible_text_region = self._detect_possible_text_region(frame)
+        motion = self._compute_motion(difference)
+
+        environment_state = {
+            "frame_id": frame_id,
+            "timestamp": timestamp,
+            "scene_difference": scene_difference,
+            "motion_detected": motion,
+            "brightness": brightness,
+            "possible_text_region": possible_text_region
+        }
+
+        self.previous_frame = frame.copy()
+    
+        return environment_state
 
 
     #Brightness
