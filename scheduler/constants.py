@@ -1,9 +1,9 @@
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "qwen2.5:3b"
 TEMPERATURE = 0.2
-MAX_OUTPUT_TOKENS = 100
-SCENE_DIFFERENCE_THRESHOLD = 0.30
+MAX_OUTPUT_TOKENS = 512
+SCENE_DIFFERENCE_THRESHOLD = 0.01
 DEFAULT_SCHEDULE = {
     "yolo": "REFRESH",
-    "easyocr": "SKIP",
+    "easyocr": "REFRESH",
     "smolvlm": "REFRESH"
 }

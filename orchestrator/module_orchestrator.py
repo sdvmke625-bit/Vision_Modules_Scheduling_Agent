@@ -12,7 +12,7 @@ class ModuleOrchestrator:
 
     def apply_schedule(self, schedule, frame):
         print("\n================ MODULE ORCHESTRATOR ================")
-        print("\nSchedule received from Gemini\n")
+        print("\nSchedule received from Ollama(Qwen 2.5:3B)\n")
         for module, decision in schedule.items():
             print(f"{module.upper():<10}: {decision}")
         print("\n-----------------------------------------------------")
@@ -33,7 +33,7 @@ class ModuleOrchestrator:
         elif instruction == "REUSE":
             output = self.memory_manager.get_yolo()
         elif instruction == "SKIP":
-            output = self.memory_manager.get_yolo()
+            output = None
         else:
             print("Invalid instruction received for YOLO.")
             return
@@ -53,7 +53,7 @@ class ModuleOrchestrator:
         elif instruction == "REUSE":
             output = self.memory_manager.get_easyocr()
         elif instruction == "SKIP":
-            output = self.memory_manager.get_easyocr()
+            output = None
         else:
             print("Invalid instruction received for EasyOCR.")
             return
@@ -73,7 +73,7 @@ class ModuleOrchestrator:
         elif instruction == "REUSE":
             output = self.memory_manager.get_smolvlm()
         elif instruction == "SKIP":
-            output = self.memory_manager.get_smolvlm()
+            output = None
         else:
             print("Invalid instruction received for SmolVLM.")
             return

@@ -1,17 +1,14 @@
 import cv2
 from scene.scene_analyzer import SceneAnalyzer
 from runtime_context.runtime_context_builder import RuntimeContextBuilder
-from scheduler.gemini_scheduler import GeminiScheduler
+from scheduler.ollama_scheduler import OllamaScheduler
 from state.memory_manager import MemoryManager
 from orchestrator.module_orchestrator import ModuleOrchestrator
 VIDEO_PATH = "140912-776415326_medium.mp4"
-
-
-
 def main():
     memory_manager = MemoryManager()
     analyzer = SceneAnalyzer()
-    scheduler = GeminiScheduler()
+    scheduler = OllamaScheduler()
     runtime_context_builder = RuntimeContextBuilder(memory_manager)
     orchestrator = ModuleOrchestrator(memory_manager)
     cap = cv2.VideoCapture(0)
@@ -26,9 +23,6 @@ def main():
         timestamp = cap.get(cv2.CAP_PROP_POS_MSEC)/1000
         environment_state = analyzer.analyze(frame,frame_id,timestamp)
         runtime_context = runtime_context_builder.build_runtime_context(environment_state)
-        print("-------------------------")
-        print(runtime_context)
-        print("--------------------------")
         schedule = scheduler.schedule(runtime_context)
         orchestrator.apply_schedule(schedule, frame)
         frame_id += 1
