@@ -53,6 +53,8 @@ class SmolVLMModule:
                 "result": {
                     "caption": caption
                 },
+                "last_scheduler_decision": None,
+                "last_refresh_frame": None,
                 "timestamp": datetime.now().isoformat(),
                 "latency": latency,
                 "status": "SUCCESS",
@@ -65,6 +67,8 @@ class SmolVLMModule:
                 "result": {
                     "caption": None
                 },
+                "last_scheduler_decision": None,
+                "last_refresh_frame": None,
                 "timestamp": datetime.now().isoformat(),
                 "latency": latency,
                 "status": "FAILED",

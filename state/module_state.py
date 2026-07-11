@@ -26,8 +26,3 @@ class ModuleState:
     def get_smolvlm(self):
         return self.smolvlm_state 
 
-
-    def clear(self):
-        self.yolo_state = None
-        self.easyocr_state = None
-        self.smolvlm_state = None  

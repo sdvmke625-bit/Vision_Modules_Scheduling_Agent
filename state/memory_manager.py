@@ -38,10 +38,6 @@ class MemoryManager:
 
     def get_smolvlm(self):
         return self.module_state.get_smolvlm()
-    
-
-    def clear(self):
-        self.module_state.clear()
 
 
     def get_module_state(self):

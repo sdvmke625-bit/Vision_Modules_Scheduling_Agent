@@ -52,8 +52,6 @@ class OllamaScheduler:
                 },
             )
             response_text = response.message.content
-            if not response_text and hasattr(response.message, "thinking"):
-                pass
         except Exception as e:
             print(f"[OllamaScheduler] Ollama Error: {e}")
             return self._fallback_schedule()
@@ -69,10 +67,6 @@ class OllamaScheduler:
             schedule = json.loads(response_text)
             if not self._validate_gen_schedule(schedule):
                 raise ValueError("Invalid schedule format.")
-            schedule = {
-                module: schedule[module]["decision"]
-                for module in ("yolo", "easyocr", "smolvlm")
-            }
             return schedule
         except json.JSONDecodeError as e:
             print(f"[OllamaScheduler] Invalid JSON: {e}")
@@ -93,11 +87,7 @@ class OllamaScheduler:
             "REUSE", "REFRESH", "SKIP"
         }
         for module in expected_modules:
-            if not isinstance(schedule[module], dict):
-                return False
-            if "decision" not in schedule[module] or "reason" not in schedule[module]:
-                return False
-            if schedule[module]["decision"] not in valid_actions:
+            if schedule[module] not in valid_actions:
                 return False
         return True
     
@@ -107,7 +97,7 @@ class OllamaScheduler:
             print("[OllamaScheduler] Using previous schedule.")
             return self.current_schedule
         print("[OllamaScheduler] Using default schedule.")
-        return DEFAULT_SCHEDULE
+        return DEFAULT_SCHEDULE.copy()
     
     
     def _should_replan(self, runtime_context):

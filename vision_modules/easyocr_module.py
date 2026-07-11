@@ -19,32 +19,11 @@ class EasyOCRModule:
             latency = (end_time - start_time) * 1000
             texts = []
             for result in results:#each result correspond to a single piece of text detected
-                bounding_box = result[0]
                 text = result[1]
                 confidence = result[2]
-                top_left, top_right, bottom_right, bottom_left = bounding_box
-                bounding_box = {
-                    "top_left": {
-                        "x": int(top_left[0]),
-                        "y": int(top_left[1])
-                    },
-                    "top_right": {
-                        "x": int(top_right[0]),
-                        "y": int(top_right[1])
-                    },
-                    "bottom_right": {
-                        "x": int(bottom_right[0]),
-                        "y": int(bottom_right[1])
-                    },
-                    "bottom_left": {
-                        "x": int(bottom_left[0]),
-                        "y": int(bottom_left[1])
-                    }
-                }
                 ocr_result = {
                     "text": text,
-                    "confidence": float(confidence),
-                    "bounding_box": bounding_box
+                    "confidence": float(confidence)
                 }
                 texts.append(ocr_result)
             return {
@@ -52,6 +31,8 @@ class EasyOCRModule:
                     "texts": texts,
                     "num_texts": len(texts)
                 },
+                "last_scheduler_decision": None,
+                "last_refresh_frame": None,
                 "timestamp": datetime.now().isoformat(),
                 "latency": latency,
                 "status": "SUCCESS",
@@ -65,9 +46,10 @@ class EasyOCRModule:
                     "texts": [],
                     "num_texts": 0
                 },
+                "last_scheduler_decision": None,
+                "last_refresh_frame": None,
                 "timestamp": datetime.now().isoformat(),
                 "latency": latency,
                 "status": "FAILED",
                 "error": str(e)
             }
-
