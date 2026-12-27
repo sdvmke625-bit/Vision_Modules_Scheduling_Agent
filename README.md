@@ -425,4 +425,4 @@ This project is inspired by the scheduling concepts introduced in the **DrivingA
 
 Integrated M.Tech in Computer Science and Engineering
 
-University of Hyderabad
+University of Hyderabad# Lightweight-Environment-Aware-Vision-Scheduler
